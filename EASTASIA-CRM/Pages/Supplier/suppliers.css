@@ -1,0 +1,2 @@
+/* suppliers.css – styles only used by the Suppliers page (shared styles are in base.css) */
+.lead { color: var(--muted); }   /* lead-time column is grey */

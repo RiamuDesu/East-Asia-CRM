@@ -1,0 +1,2 @@
+/* clients.css – styles only used by the Clients page (shared styles are in base.css) */
+.owner { background: #efe9df; border-radius: 20px; padding: 3px 10px; }   /* owner shown as a rounded chip */

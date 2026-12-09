@@ -1,0 +1,91 @@
+/* ==========================================================
+   base.css – styles shared by every page
+   1 Colours  2 Layout  3 Sidebar  4 Top bar  5 Cards
+   6 Buttons  7 Tables  8 Badges  9 Side panel
+   ========================================================== */
+
+/* 1. COLOURS – change a colour here and it changes everywhere */
+:root {
+  --navy: #13295c;        /* sidebar and headings */
+  --accent: #c8400f;      /* buttons and active link */
+  --accent-soft: #fde6d9;
+  --blue: #2b4c8c;
+  --blue-soft: #e3ecf9;
+  --bg: #f3f0ea;          /* page background */
+  --card: #fbf9f4;        /* white-ish boxes */
+  --line: #e6e1d6;        /* borders */
+  --text: #14213d;
+  --muted: #5b6475;       /* grey text */
+}
+
+/* 2. LAYOUT – sidebar on the left, content on the right */
+* { box-sizing: border-box; margin: 0; }
+body { display: flex; min-height: 100vh; background: var(--bg); color: var(--text);
+       font-family: system-ui, sans-serif; font-size: 13px; }
+.main { flex: 1; }
+.page { padding: 28px 32px; }
+
+/* 3. SIDEBAR */
+.sidebar { width: 240px; background: var(--navy); color: white; padding: 20px;
+           display: flex; flex-direction: column; gap: 4px; }
+.logo { border: 1px dashed #5d78b3; border-radius: 10px; padding: 14px; margin-bottom: 20px; }
+.logo small { display: block; font-size: 9px; color: var(--accent-soft); }
+.sidebar a { color: #dbe4f6; text-decoration: none; padding: 11px 12px; border-radius: 8px; }
+.sidebar a:hover { background: rgba(255, 255, 255, .1); }
+.sidebar a.active { background: var(--accent); color: white; font-weight: bold; }
+
+/* 4. TOP BAR */
+.topbar { display: flex; justify-content: space-between; align-items: center;
+          padding: 14px 32px; border-bottom: 1px solid var(--line); }
+.topbar small { color: var(--accent); font-size: 9px; font-weight: bold; }
+.topbar h2 { font-size: 22px; color: var(--navy); }
+.search { width: 300px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+.user b, .user span { display: block; font-size: 11px; }
+
+/* 5. CARDS – the boxes that hold everything */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.page-head { display: flex; justify-content: space-between; margin-bottom: 20px; }
+.page-head h1 { font-size: 26px; color: var(--navy); }
+.page-head p { color: var(--muted); margin-top: 4px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.stat strong { display: block; font-size: 28px; color: var(--navy); margin: 6px 0 2px; }
+.stat small, .stat span { color: var(--muted); }
+.layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; align-items: start; }
+.layout.full { grid-template-columns: 1fr; }
+.card-head { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.card-head h3 { font-size: 16px; color: var(--navy); }
+
+/* 6. BUTTONS */
+.btn { background: var(--accent); color: white; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: bold; }
+.btn.light { background: var(--card); color: var(--text); border: 1px solid var(--line); }
+.tabs button { border: 0; background: none; padding: 5px 10px; color: var(--muted); }
+.tabs button.on { background: var(--accent-soft); color: var(--accent); border-radius: 6px; }
+
+/* 7. TABLES */
+table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+th { background: #efe9df; text-align: left; font-weight: normal; color: var(--muted); padding: 9px 12px; }
+td { padding: 11px 12px; border-bottom: 1px solid var(--line); }
+td b, td small { display: block; }
+td small { color: var(--muted); font-size: 11px; }
+tr.selected { background: var(--blue-soft); }
+.table-foot { display: flex; justify-content: space-between; margin-top: 14px; color: var(--muted); }
+
+/* 8. BADGES – small coloured labels */
+.badge { padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: bold; }
+.green  { background: #dff3e6; color: #1b7a43; }
+.orange { background: #fde1d3; color: #b2400f; }
+.blue   { background: #dbe8fa; color: #28508e; }
+.purple { background: #e8e1f7; color: #5a3fa5; }
+.grey   { background: #e9e6df; color: #555; }
+
+/* 9. SIDE PANEL – "selected item" box on the right */
+.side h4 { font-size: 16px; color: var(--navy); }
+.side .sub { color: var(--muted); margin: 4px 0 8px; }
+.side dl { border-top: 1px solid var(--line); margin: 14px 0; padding-top: 10px; }
+.side dl div { display: flex; justify-content: space-between; padding: 4px 0; }
+.side dt { color: var(--muted); }
+.side dd { font-weight: bold; margin: 0; }
+.note { margin-top: 16px; padding: 14px; border-radius: 10px; color: var(--muted); }
+.note b { display: block; color: var(--text); }
+.note.warm { background: #fdeede; }
+.note.cool { background: var(--blue-soft); }

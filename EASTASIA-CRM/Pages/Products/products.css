@@ -1,0 +1,2 @@
+/* products.css – styles only used by the Products page (shared styles are in base.css) */
+.low { color: #b2400f; font-weight: bold; }   /* low / out of stock numbers are red */
