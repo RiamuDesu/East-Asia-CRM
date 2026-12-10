@@ -1,5 +1,0 @@
-/* tenders-bids.css – styles only used by the Tenders/Bids page (shared styles are in base.css) */
-.soon { color: #b2210f; font-weight: bold; }   /* deadlines coming up soon are red */
-.calendar { list-style: none; padding: 0; margin: 14px 0; border-top: 1px solid var(--line); }
-.calendar li { padding-top: 8px; }
-.calendar small { display: block; color: var(--muted); }
