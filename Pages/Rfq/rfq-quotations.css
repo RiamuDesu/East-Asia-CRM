@@ -1,0 +1,2 @@
+/* rfq-quotations.css – styles only used by the RFQ/Quotations page (shared styles are in base.css) */
+.amount { text-align: right; font-weight: bold; }   /* money column sits on the right */

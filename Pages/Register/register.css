@@ -1,0 +1,69 @@
+/* ==========================================================
+   login.css – Sign-in page (same colour tokens as the workspace)
+   ========================================================== */
+
+/* 1. DESIGN TOKENS */
+:root {
+  --navy:        #13295c;
+  --accent:      #c8400f;
+  --accent-dark: #a8340b;
+  --accent-soft: #fde6d9;
+  --bg:          #f3f0ea;
+  --card:        #fbf9f4;
+  --line:        #e6e1d6;
+  --text:        #14213d;
+  --muted:       #5b6475;
+  --radius:      10px;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* 2. BASE – two columns: brand panel + form */
+* { box-sizing: border-box; margin: 0; }
+body { font-family: var(--font); font-size: 14px; color: var(--text); background: var(--bg);
+       display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+
+/* 3. BRAND PANEL (left) */
+.lg-brand { background: var(--navy); color: #fff; padding: 40px 56px;
+            display: flex; flex-direction: column; justify-content: space-between; }
+.lg-logo { border: 1px dashed #5d78b3; border-radius: var(--radius); padding: 14px 16px;
+           background: rgba(255,255,255,.04); align-self: flex-start; }
+.lg-logo small { display: block; color: var(--accent-soft); font-size: 9px; letter-spacing: .08em; }
+.lg-logo strong { font-size: 14px; }
+.lg-eyebrow { color: var(--accent-soft); font-size: 10px; font-weight: 600; letter-spacing: .1em; }
+.lg-brand h1 { font-size: 34px; line-height: 1.2; font-weight: 800; margin: 10px 0 14px; max-width: 460px; }
+.lg-brand p { color: #c4d0ea; max-width: 420px; line-height: 1.5; }
+.lg-copy { color: #9db0d8; font-size: 11px; }
+
+/* 4. FORM (right) */
+.lg-form-side { display: grid; place-items: center; padding: 32px; }
+.lg-card { width: 100%; max-width: 400px; background: var(--card); border: 1px solid var(--line);
+           border-radius: var(--radius); padding: 32px; }
+.lg-card h2 { font-size: 24px; font-weight: 800; color: var(--navy); }
+.lg-sub { color: var(--muted); margin: 4px 0 22px; }
+
+.lg-card label { display: block; font-size: 12px; font-weight: 600; margin: 14px 0 6px; }
+.lg-card input[type="email"], .lg-card input[type="password"] {
+  width: 100%; padding: 11px 12px; font: inherit; color: inherit;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff;
+}
+.lg-card input:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+.lg-row { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 20px; font-size: 12px; }
+.lg-row a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.lg-check { display: flex !important; align-items: center; gap: 6px; margin: 0 !important; font-weight: 400 !important; color: var(--muted); }
+
+.lg-btn { width: 100%; padding: 12px; border: 0; border-radius: 8px; cursor: pointer;
+          background: var(--accent); color: #fff; font: inherit; font-weight: 600; }
+.lg-btn:hover { background: var(--accent-dark); }
+
+/* Error message shown after a failed sign-in */
+.lg-error { background: #fde1d3; color: #b2400f; border: 1px solid #f6c4ad;
+            border-radius: 8px; padding: 10px 12px; font-size: 12px; }
+
+.lg-hint { margin-top: 18px; text-align: center; font-size: 11px; color: var(--muted); }
+
+/* 5. SMALL SCREENS – hide the brand panel, centre the form */
+@media (max-width: 800px) {
+  body { grid-template-columns: 1fr; }
+  .lg-brand { display: none; }
+}
