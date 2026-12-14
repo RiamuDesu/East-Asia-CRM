@@ -25,7 +25,8 @@
   $primary_contact = "";
   $next_followup = "";
 
-    
+  $active_clients = 0;
+    ob_start();
 ?>
 
 <!DOCTYPE html>
@@ -75,8 +76,8 @@
 
 <!-- Summary cards -->
 <div class="stats">
-  <div class="card stat"><span>Total accounts</span><strong><?php echo($result->num_rows + 1)?></strong><small>Across 8 industries</small></div>
-  <div class="card stat"><span>Active clients</span><strong>39</strong><small>Accounts with active business</small></div>
+  <div class="card stat"><span>Total accounts</span><strong><?php echo($result->num_rows)?></strong><small>Across 8 industries</small></div>
+  <div class="card stat"><span>Active clients</span><strong>{{TOTAL ACTIVE}}</strong><small>Accounts with active business</small></div>
   <div class="card stat"><span>Follow-ups due</span><strong>6</strong><small>Over the next 7 days</small></div>
 </div>
 
@@ -103,7 +104,7 @@
                 <td><?= htmlspecialchars($row["Industry"]);?></td>
                 <td><span class="owner"><?= htmlspecialchars($row["Owner"]);?></span></td>
                 <td><?= htmlspecialchars($row["Next_followup"]);?></td>
-                <td><span class="badge <?php $color = ($row["Status"] == 0) ? "grey" : "green"; echo($color);?>"><?php $status_text = ($row["Status"] == 1) ? "Active" : "Inactive"; echo($status_text);?></span></td>
+                <td><span class="badge <?php $color = ($row["Status"] == 0) ? "grey" : "green"; echo($color);?>"><?php $status_text = ($row["Status"] == 1) ? "Active" : "Inactive"; echo($status_text); $active_clients++;?></span></td>
                 <td><?= htmlspecialchars($row["Primary_contact"]);?></td>
               </tr>
             <?php 
@@ -112,7 +113,10 @@
         else 
         {
           echo "0 results";
-        }?>
+        }
+        $pageContent = ob_get_clean();
+        echo str_replace('{{TOTAL ACTIVE}}', $active_clients, $pageContent);
+        ?>
           
         
     </table>

@@ -14,6 +14,10 @@
   $sql="SELECT * FROM `products`";
   $result= $conn->query($sql);
 
+  $active_sku = 0;
+  $low_sku = 0;
+  $no_sku = 0;
+  ob_start();
 ?>
 <!DOCTYPE html>
 <html>
@@ -62,9 +66,9 @@
 
 <!-- Summary cards -->
 <div class="stats">
-  <div class="card stat"><span>Active SKUs</span><strong>156</strong><small>Across 8 product categories</small></div>
-  <div class="card stat"><span>Low stock</span><strong>7</strong><small>Below reorder point</small></div>
-  <div class="card stat"><span>Out of stock</span><strong>3</strong><small>Awaiting replenishment</small></div>
+  <div class="card stat"><span>Active SKUs</span><strong>{{TOTAL ACTIVE}}</strong><small>Across 8 product categories</small></div>
+  <div class="card stat"><span>Low stock</span><strong>{{TOTAL LOW}}</strong><small>Below reorder point</small></div>
+  <div class="card stat"><span>Out of stock</span><strong>{{TOTAL NONE}}</strong><small>Awaiting replenishment</small></div>
 </div>
 
 <div class="layout">
@@ -90,7 +94,7 @@
                 <td><?= htmlspecialchars($row["category"]);?></td>
                 <td><?= $stock_amt = sprintf("Amount in stock: %d", $row["stock"]);?></span></td>
                 <td><?= $price = sprintf("$%.2f",$row["list_price"]);?></td>
-                <td><span class="badge <?php $color = ""; if($row["availability"] == 0){echo("grey");} elseif($row["availability"] == 2){echo("orange");} else{echo("green");};?>"><?php $status_item = ""; if($row["availability"] == 0){echo("Out of Stock");} elseif($row["availability"] == 2){echo("Low Stock");} else{echo("In Stock");};?></span></td>
+                <td><span class="badge <?php $color = ""; if($row["availability"] == 0){echo("grey");} elseif($row["availability"] == 2){echo("orange");} else{echo("green");};?>"><?php $status_item = ""; if($row["availability"] == 0){echo("Out of Stock"); $no_sku++;} elseif($row["availability"] == 2){echo("Low Stock"); $active_sku++; $low_sku++;} else{echo("In Stock");$active_sku++;};?></span></td>
               </tr>
       <?php 
           endwhile; 
@@ -99,6 +103,15 @@
         {
           echo "0 results";
         }
+        $pageContent = ob_get_clean();
+        echo str_replace('{{TOTAL ACTIVE}}', $active_sku, $pageContent);
+        $pageContent = ob_get_clean();
+        echo str_replace('{{TOTAL LOW}}', $low_sku, $pageContent);
+        $pageContent = ob_get_clean();
+        echo str_replace('{{TOTAL NONE}}', $no_sku ?? 0, $pageContent);
+        
+
+        
       ?>
     </table>
 

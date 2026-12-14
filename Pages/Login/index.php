@@ -1,55 +1,43 @@
 <?php
-/* ==========================================================
-   login.php – Sign-in page
-   Checks the email and password against the `accounts` table
-   in the `prototype_thesis` MySQL database.
-
-   Expected table (column names can be changed in the SQL below):
-     accounts( email VARCHAR(255), password VARCHAR(255) )
-   `password` must hold a hash made with PHP's password_hash(),
-   never the plain-text password.
-   ========================================================== */
 session_start();
 
-/* Database settings – change these to match your server (XAMPP defaults shown) */
-const DB_HOST = 'localhost';
-const DB_NAME = 'prototype_thesis';
-const DB_USER = 'root';
-const DB_PASS = '';
+require '../includes/sheets.php';
+
+const DEBUG = true;
 
 $error = '';
 $email = '';
 
 /* Handle the form when it is submitted */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
+    $email    = strtolower(trim($_POST['email'] ?? ''));   // lowercase, same as register.php
     $password = $_POST['password'] ?? '';
-    try 
-    {
-      /* 1. Connect to the database */
-      $db = new PDO(
-          'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-          DB_USER,
-          DB_PASS,
-          [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-      );
 
-      /* 2. Look for an account with this email.
-            The ? is a placeholder, so typed text can never change the SQL (prevents SQL injection) */
-      $query = $db->prepare('SELECT email, password FROM accounts WHERE email = ? LIMIT 1');
-      $query->execute([$email]);
-      $account = $query->fetch(PDO::FETCH_ASSOC);   // false if no account was found
-      /* 3. If the account exists AND the password matches its hash, sign the user in */
-      if ($account && password_verify($password, $account['password'])) {
-          session_regenerate_id(true);              // new session id after login
-          $_SESSION['user'] = $account['email'];    // remember who is signed in
-          header('Location: ../Dashboard/dashboard.php');   // go to the dashboard
-          exit;
-      }
-      /* Same message for "no such email" and "wrong password" so attackers learn nothing */
-      $error = 'Incorrect email or password. Please try again.';
-    } catch (PDOException $ex) {
-      $error = 'Could not connect to the database. Please try again later.';
+    try {
+        /* 1. Look for an account with this email */
+        $rows = sheets('select', 'accounts', [], ['email' => $email]);
+
+        if (!is_array($rows)) {
+            throw new Exception('Bad reply from Google Sheets.');
+        }
+
+        $account = $rows[0] ?? null;   // null if no account was found
+
+        /* 2. If the account exists AND the password matches its hash, sign the user in */
+        if ($account && password_verify($password, (string)$account['password'])) {
+            session_regenerate_id(true);              // new session id after login
+            $_SESSION['user'] = $account['email'];    // remember who is signed in
+            header('Location: ../Dashboard/dashboard.php');   // go to the dashboard
+            exit;
+        }
+
+        /* Same message for "no such email" and "wrong password" */
+        $error = 'Incorrect email or password. Please try again.';
+    } catch (Exception $ex) {
+        $error = 'Could not reach the account database. Please try again later.';
+        if (DEBUG) {
+            $error .= ' [' . $ex->getMessage() . ']';
+        }
     }
 }
 
@@ -104,7 +92,7 @@ function e(string $text): string
 
       <button class="lg-btn" type="submit">Sign in</button>
         <br><br>
-        <a href="..\Register\register.php">Don't have an account?</a>
+        <a href="../Register/register.php">Don't have an account?</a>
       <button class="lg-btn" type="button">Register</button>
 
     </form>

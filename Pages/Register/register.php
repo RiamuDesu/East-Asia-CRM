@@ -1,20 +1,6 @@
 <?php
-/* ==========================================================
-   register.php – Create-account page
-   Saves a new row in the `accounts` table of the
-   `prototype_thesis` database (columns: email, password).
-   The password is stored as a hash, never as plain text.
-   ========================================================== */
+require '..\includes\sheets.php';   // adjust the path if sheets.php is in another folder
 
-/* Database settings – the same as in login.php */
-const DB_HOST = 'localhost';
-const DB_PORT = '3306';
-const DB_NAME = 'prototype_thesis';
-const DB_USER = 'root';
-const DB_PASS = '';
-
-/* Show the real database error on the page while you set things up.
-   Set to false before sharing the site. */
 const DEBUG = true;
 
 $error = '';
@@ -22,11 +8,11 @@ $email = '';
 
 /* Handle the form when it is submitted */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email    = trim($_POST['email'] ?? '');
+    $email    = strtolower(trim($_POST['email'] ?? ''));
     $password = $_POST['password'] ?? '';
     $confirm  = $_POST['confirm'] ?? '';
 
-    /* 1. Check what the user typed */
+    /* Check what the user typed */
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $error = 'Please enter a valid email address.';
     } elseif (strlen($password) < 8) {
@@ -35,31 +21,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'The two passwords do not match.';
     } else {
         try {
-            /* 2. Connect to the database */
-            $db = new PDO(
-                'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4',
-                DB_USER,
-                DB_PASS,
-                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-            );
+            /* Is this email already registered? */
+            $existing = sheets('select', 'accounts', [], ['email' => $email]);
 
-            /* 3. Is this email already registered? (the ? keeps typed text out of the SQL) */
-            $check = $db->prepare('SELECT email FROM accounts WHERE email = ? LIMIT 1');
-            $check->execute([$email]);
+            if (!is_array($existing)) {
+                throw new Exception('Bad reply from Google Sheets while checking the email.');
+            }
 
-            if ($check->fetch()) {
+            if (!empty($existing)) {
                 $error = 'An account with this email already exists.';
             } else {
-                /* 4. Save the new account with a hashed password */
-                $hash   = password_hash($password, PASSWORD_DEFAULT);
-                $insert = $db->prepare('INSERT INTO accounts (email, password) VALUES (?, ?)');
-                $insert->execute([$email, $hash]);
+                /* Save the new account with a hashed password */
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $res  = sheets('insert', 'accounts', [
+                    'email'    => $email,
+                    'password' => $hash,
+                ]);
 
-                header('Location: ..\Login\index.php');   // back to the login page
+                if (empty($res['ok'])) {
+                    throw new Exception('Sheet insert failed: ' . json_encode($res));
+                }
+
+                header('Location: ../Login/index.php');   // back to the login page
                 exit;
             }
-        } catch (PDOException $ex) {
-            $error = 'Something went wrong with the database. Please try again later.';
+        } catch (Exception $ex) {
+            $error = 'Something went wrong saving your account. Please try again later.';
             if (DEBUG) {
                 $error .= ' [' . $ex->getMessage() . ']';
             }
@@ -116,7 +103,7 @@ function e(string $text): string
 
         <button class="lg-btn" type="submit">Create account</button>
 
-        <p class="lg-switch">Already have an account? <a href="..\Login\login.php">Sign in</a></p>
+        <p class="lg-switch">Already have an account? <a href="../Login/index.php">Sign in</a></p>
       </form>
     </main>
 
