@@ -1,34 +1,55 @@
-
 <?php
-  $servername = "localhost";
-  $username = "root";
-  $password = "";
-  $dbname = "prototype_thesis";
+require '../includes/sheets.php';   // same helper and same script URL as register/login
 
-  $conn = new mysqli($servername, $username, $password, $dbname);
+const DEBUG = true;
 
-  if ($conn->connect_error) 
-    {
-    die("Connection failed: " . $conn->connect_error);
+$rows            = [];
+$error           = '';
+$active_clients  = 0;
+$industry_count  = 0;
+
+try {
+    $rows = sheets('select', 'clients');
+
+    if (!is_array($rows)) {
+        throw new Exception('Bad reply from Google Sheets.');
     }
 
-  $sql="SELECT * FROM `clients`";
-  $result= $conn->query($sql);
+    /* Summary numbers, worked out before any HTML is printed */
+    $industries = [];
+    foreach ($rows as $r) {
+        if ((int)$r['status'] === 1) {
+            $active_clients++;
+        }
+        if (trim((string)$r['industry']) !== '') {
+            $industries[strtolower(trim($r['industry']))] = true;
+        }
+    }
+    $industry_count = count($industries);
+} catch (Exception $ex) {
+    $error = 'Could not load clients from the sheet.';
+    if (DEBUG) {
+        $error .= ' [' . $ex->getMessage() . ']';
+    }
+}
 
-  $resultamt= $result->num_rows;
+/* Escape text before printing it in HTML */
+function e($text): string
+{
+    return htmlspecialchars((string)$text, ENT_QUOTES, 'UTF-8');
+}
 
-  $client_id = 0;
-  $company_name = "";
-  $industry = "";
-  $owner = "";
-  $status = "";
-  $primary_contact = "";
-  $next_followup = "";
-
-  $active_clients = 0;
-    ob_start();
+/* Show a follow-up date nicely, whether the sheet sent text or a timestamp */
+function fmt_date($value): string
+{
+    $value = trim((string)$value);
+    if ($value === '') {
+        return '';
+    }
+    $time = strtotime($value);
+    return $time ? date('M j, Y', $time) : $value;
+}
 ?>
-
 <!DOCTYPE html>
 <html>
   <head>
@@ -36,7 +57,7 @@
     <title>Clients – Sales Workspace</title>
 
     <!-- CSS files: base.css is shared by every page, clients.css is only for this page -->
-    <link rel="stylesheet" href="..\includes\base.css">
+    <link rel="stylesheet" href="../includes/base.css">
     <link rel="stylesheet" href="clients.css">
   </head>
 
@@ -45,15 +66,15 @@
   <!-- Sidebar: the link for this page has class="active" -->
   <div class="sidebar">
     <div class="logo"><small>COMPANY LOGO</small><b>East Asia Technologies</b></div>
-    <a href="..\Dashboard\dashboard.php">Dashboard</a>
-    <a href="..\Rfq\rfq-quotations.php">RFQ/Quotations</a>
-    <a href="..\Products\products.php">Products</a>
-    <a href="..\Supplier\suppliers.php">Suppliers</a>
-    <a href="..\Tender_bids\tenders-bids.php">Tenders/Bids</a>
-    <a href="..\Documents\documents.php">Documents</a>
-    <a href="..\Clients\clients.php" class="active">Clients</a>
-    <a href="..\Messages\messages.php">Messages</a>
-    <a href="..\EmployeeManage\employee-management.php">Employee Management</a>
+    <a href="../Dashboard/dashboard.php">Dashboard</a>
+    <a href="../Rfq/rfq-quotations.php">RFQ/Quotations</a>
+    <a href="../Products/products.php">Products</a>
+    <a href="../Supplier/suppliers.php">Suppliers</a>
+    <a href="../Tender_bids/tenders-bids.php">Tenders/Bids</a>
+    <a href="../Documents/documents.php">Documents</a>
+    <a href="../Clients/clients.php" class="active">Clients</a>
+    <a href="../Messages/messages.php">Messages</a>
+    <a href="../EmployeeManage/employee-management.php">Employee Management</a>
   </div>
 
   <div class="main">
@@ -74,10 +95,14 @@
   <button class="btn">+ Add client</button>
 </div>
 
+<?php if ($error): ?>
+  <div class="lg-error" role="alert"><?= e($error) ?></div>
+<?php endif; ?>
+
 <!-- Summary cards -->
 <div class="stats">
-  <div class="card stat"><span>Total accounts</span><strong><?php echo($result->num_rows)?></strong><small>Across 8 industries</small></div>
-  <div class="card stat"><span>Active clients</span><strong>{{TOTAL ACTIVE}}</strong><small>Accounts with active business</small></div>
+  <div class="card stat"><span>Total accounts</span><strong><?= count($rows) ?></strong><small>Across <?= $industry_count ?> industries</small></div>
+  <div class="card stat"><span>Active clients</span><strong><?= $active_clients ?></strong><small>Accounts with active business</small></div>
   <div class="card stat"><span>Follow-ups due</span><strong>6</strong><small>Over the next 7 days</small></div>
 </div>
 
@@ -95,30 +120,21 @@
 
     <table>
       <tr><th>Account</th><th>Industry</th><th>Owner</th><th>Next follow-up</th><th>Status</th><th>Contact Person</th></tr>
-      <?php
-        if ($result->num_rows > 0) 
-          {
-          while ($row = $result->fetch_assoc()) : ?>
-              <tr>
-                <td><b> <?= htmlspecialchars($row["Company_Name"]);?></b><small><?= $formatted_id = sprintf("CL-%04d", $row["client_id"]);?></small></td>
-                <td><?= htmlspecialchars($row["Industry"]);?></td>
-                <td><span class="owner"><?= htmlspecialchars($row["Owner"]);?></span></td>
-                <td><?= htmlspecialchars($row["Next_followup"]);?></td>
-                <td><span class="badge <?php $color = ($row["Status"] == 0) ? "grey" : "green"; echo($color);?>"><?php $status_text = ($row["Status"] == 1) ? "Active" : "Inactive"; echo($status_text); $active_clients++;?></span></td>
-                <td><?= htmlspecialchars($row["Primary_contact"]);?></td>
-              </tr>
-            <?php 
-          endwhile; 
-          } 
-        else 
-        {
-          echo "0 results";
-        }
-        $pageContent = ob_get_clean();
-        echo str_replace('{{TOTAL ACTIVE}}', $active_clients, $pageContent);
-        ?>
-          
-        
+      <?php if (count($rows) > 0): ?>
+        <?php foreach ($rows as $row): ?>
+          <?php $isActive = ((int)$row['status'] === 1); ?>
+          <tr>
+            <td><b><?= e($row['company_name']) ?></b><small><?= sprintf('CL-%04d', (int)$row['id']) ?></small></td>
+            <td><?= e($row['industry']) ?></td>
+            <td><span class="owner"><?= e($row['owner']) ?></span></td>
+            <td><?= e(fmt_date($row['next_followup'])) ?></td>
+            <td><span class="badge <?= $isActive ? 'green' : 'grey' ?>"><?= $isActive ? 'Active' : 'Inactive' ?></span></td>
+            <td><?= e($row['primary_contact']) ?></td>
+          </tr>
+        <?php endforeach; ?>
+      <?php else: ?>
+        <tr><td colspan="6">0 results</td></tr>
+      <?php endif; ?>
     </table>
 
     <div class="table-foot"><span>Showing 1–8 of 48</span><span>1 / 6</span></div>
@@ -141,6 +157,10 @@
       </div>
       <div class="note cool"><b>Latest activity</b>Revised quote RFQ-1042 sent via Telegram on Nov 30, 2026.</div>
     </div>
+
+  </div>   <!-- end .layout -->
+  </div>   <!-- end .page -->
+  </div>   <!-- end .main -->
 
   </body>
 </html>
